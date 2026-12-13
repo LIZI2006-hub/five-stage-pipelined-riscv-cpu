@@ -2,7 +2,7 @@
 
 一个运行在 **Digilent Basys 3** 上的 32 位 RISC-V 五级流水线处理器，使用 Verilog 实现。CPU 从片上 ROM 读取固件，通过 UART 接收命令、执行算法并返回结果。用一个串口终端就能观察数据前递、访存停顿和分支跳转对执行时间的影响。
 
-[下载 Basys 3 位流](bitstream/basys3_top.bit) · [Vivado 工程](riscv-cpu.xpr) · [CPU 源码](riscv-cpu.srcs/sources_1/new/cpu_top.v) · [串口命令](#串口命令) · [指令自检](#指令自检)
+[下载 Basys 3 位流](basys3_top.bit) · [Vivado 工程](riscv-cpu.xpr) · [CPU 源码](riscv-cpu.srcs/sources_1/new/cpu_top.v) · [串口命令](#串口命令) · [指令自检](#指令自检)
 
 ## 快速体验
 
@@ -145,8 +145,6 @@ flowchart LR
 | [basys3_top.v](riscv-cpu.srcs/sources_1/new/soc/basys3_top.v) · [cpu.xdc](riscv-cpu.srcs/constrs_1/new/cpu.xdc) | 板级顶层、时钟、复位和引脚约束 |
 | [soc/](riscv-cpu.srcs/sources_1/new/soc/) | SoC 顶层、UART 和数码管扫描逻辑 |
 | [cpu_top.v](riscv-cpu.srcs/sources_1/new/cpu_top.v) · [RTL 目录](riscv-cpu.srcs/sources_1/new/) | 流水线连接、各级模块、公共定义和性能计数器 |
-| [sw/](sw/) | 串口固件、算法与自检程序 |
-| [tb/](tb/) | UART 端到端仿真、独立流水线事件监视与报告核对 |
 
 ## 许可证
 
