@@ -1,12 +1,12 @@
 # RISC-V CPU + UART SoC
 
-一个运行在 **Digilent Basys 3** 上的 32 位 RISC-V 五级流水线处理器，使用 Verilog 实现。CPU 从片上 ROM 读取固件，通过 UART 接收命令、执行算法并返回结果。用一个串口终端就能观察数据前递、访存停顿和分支跳转对执行时间的影响。
+一个运行在 **Digilent Basys 3** 上的 32 位 RISC-V 五级流水线处理器，使用 Verilog 实现。CPU 从片上 ROM 读取由 RISC-V GCC 编译的裸机固件，通过 UART 接收命令、执行算法并返回结果。用一个串口终端就能观察数据前递、访存停顿和分支跳转对执行时间的影响。
 
 [下载 Basys 3 位流](basys3_top.bit) · [Vivado 工程](riscv-cpu.xpr) · [CPU 源码](riscv-cpu.srcs/sources_1/new/cpu_top.v) · [串口命令](#串口命令) · [指令自检](#指令自检)
 
 ## 快速体验
 
-1. 用 USB 数据线连接 Basys 3，在 Vivado **Hardware Manager** 中连接开发板，选择 **Program Device**，加载 [basys3_top.bit](bitstream/basys3_top.bit)。位流已包含固件，可以直接运行。
+1. 用 USB 数据线连接 Basys 3，在 Vivado **Hardware Manager** 中连接开发板，选择 **Program Device**，加载 [basys3_top.bit](basys3_top.bit)。位流已包含固件，可以直接运行。
 2. 打开开发板对应的串口，设置为 **115200 波特、8 个数据位、无校验、1 个停止位、无流控**。
 3. 按下并松开中央按钮 **BTNC**，收到 `READY` 后输入命令。每条命令以回车或换行结束，等输出完成后再发送下一条。
 
@@ -19,16 +19,16 @@ PONG
 RESULT = 1 2 3 5 9
 > STATS
 --- PIPELINE STATS / SORT ---
-Cycles                  125
-Instructions            89
+Cycles                  155
+Instructions            111
 Load-use stalls         10
-Forwarded instructions  25
-Redirects               13
+Forwarded instructions  32
+Redirects               17
 CPI                     1.40
-IPC                     0.71
+IPC                     0.72
 ```
 
-这次冒泡排序完成了 89 条指令。10 次加载依赖各引起 1 拍停顿，13 次控制流重定向各损失 2 拍，合计 **89 + 10 + 13 × 2 = 125 个周期**。其中有 25 条指令使用了前递，这些指令已经计入 89 条完成指令中。
+这次冒泡排序完成了 111 条指令。10 次加载依赖各引起 1 拍停顿，17 次控制流重定向各损失 2 拍，合计 **111 + 10 + 17 × 2 = 155 个周期**。其中有 32 条指令使用了前递。
 
 ## 串口命令
 
@@ -44,7 +44,7 @@ IPC                     0.71
 | `TEST FORWARD` | 只运行指定的一组自检，可选组名见下表 |
 | `STATS` | 读取最近一次算法或自检的性能统计，重复查询保留同一份结果 |
 
-`FIB` 和 `SUM` 还会在数码管上显示结果的末四位。UART 接收 FIFO 可缓存 16 字节，长报告输出期间建议等待提示符 `>` 再继续输入。
+`FIB` 和 `SUM` 还会在数码管上显示结果的末四位。UART 接收 FIFO 可缓存 16 字节，请等长报告打印完成后再继续输入。示例中的 `>` 标记用户输入。
 
 ## 指令自检
 
@@ -105,18 +105,18 @@ flowchart LR
 
 | XSim 测试用例 | 周期 | 完成指令 | 加载停顿 | 使用前递的指令 | 重定向 | CPI | IPC |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `FIB 10` | 85 | 63 | 0 | 11 | 11 | 1.35 | 0.74 |
-| `SUM 100` | 604 | 402 | 0 | 1 | 101 | 1.50 | 0.67 |
-| `SORT 5 2 9 1 3` | 125 | 89 | 10 | 25 | 13 | 1.40 | 0.71 |
+| `FIB 10` | 93 | 67 | 0 | 22 | 13 | 1.39 | 0.72 |
+| `SUM 100` | 526 | 318 | 0 | 102 | 104 | 1.65 | 0.60 |
+| `SORT 5 2 9 1 3` | 155 | 111 | 10 | 32 | 17 | 1.40 | 0.72 |
 | `SELFTEST` | 63 | 52 | 3 | 15 | 4 | 1.21 | 0.83 |
 
-每条指令即使同时从两条路径取得操作数，也只计一次前递。`SELFTEST` 的统计为五个测试片段的合计。更多寄存器定义和计数细节见[自检与性能统计说明](sw/README.md)。
+每条指令即使同时从两条路径取得操作数，也只计一次前递。`SELFTEST` 的统计为五个测试片段的合计。更多寄存器定义和计数细节见[自检与性能统计说明](sw_c/README.md)。
 
 ### 地址映射
 
 | 地址 | 用途 |
 | --- | --- |
-| `0x00000000 – 0x00003FFF` | 指令 ROM，由 [firmware.mem](firmware.mem) 初始化 |
+| `0x00000000 – 0x00003FFF` | 指令 ROM，由 [firmware_c.mem](sw_c/firmware_c.mem) 初始化 |
 | `0x00010000 – 0x00013FFF` | 小端数据 RAM |
 | `0x40000000`、`0x40000004` | UART 数据、收发状态 |
 | `0x40000008`、`0x4000000C` | LD0 单独访问、16 位 LED 访问 |
@@ -129,12 +129,12 @@ flowchart LR
 
 | 资源 | 已使用 / 可用 | 占用率 |
 | --- | ---: | ---: |
-| Slice LUTs | 6,011 / 20,800 | 28.90% |
-| Slice Registers | 2,029 / 41,600 | 4.88% |
+| Slice LUTs | 6,008 / 20,800 | 28.88% |
+| Slice Registers | 2,024 / 41,600 | 4.87% |
 | Block RAM Tile | 0 / 50 | 0% |
 | DSP | 0 / 90 | 0% |
 
-当前时钟约束下，最差建立时间裕量（WNS）为 **+14.251 ns**，最差保持时间裕量（WHS）为 **+0.046 ns**。
+当前时钟约束下，最差建立时间裕量（WNS）为 **+17.159 ns**，最差保持时间裕量（WHS）为 **+0.043 ns**。
 
 ## 源码导航
 
@@ -142,6 +142,7 @@ flowchart LR
 
 | 入口 | 内容 |
 | --- | --- |
+| [sw_c/](sw_c/README.md) · [main.c](sw_c/main.c) | 裸机 C 固件、UART 和显示驱动、算法、自检、串口回归测试 |
 | [basys3_top.v](riscv-cpu.srcs/sources_1/new/soc/basys3_top.v) · [cpu.xdc](riscv-cpu.srcs/constrs_1/new/cpu.xdc) | 板级顶层、时钟、复位和引脚约束 |
 | [soc/](riscv-cpu.srcs/sources_1/new/soc/) | SoC 顶层、UART 和数码管扫描逻辑 |
 | [cpu_top.v](riscv-cpu.srcs/sources_1/new/cpu_top.v) · [RTL 目录](riscv-cpu.srcs/sources_1/new/) | 流水线连接、各级模块、公共定义和性能计数器 |

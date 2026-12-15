@@ -1,6 +1,6 @@
 `timescale 1ns / 1ps
 
-module cpu_top #(parameter IMAGE="firmware.mem")(
+module cpu_top #(parameter IMAGE="firmware_c.mem")(
     input wire clk, rst,
     output wire halted,
     output wire [3:0] halt_cause,

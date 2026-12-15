@@ -1,6 +1,6 @@
 `timescale 1ns / 1ps
 
-module instr_mem #(parameter IMAGE="firmware.mem")(
+module instr_mem #(parameter IMAGE="firmware_c.mem")(
     input wire [31:0] addr,
     output reg [31:0] instr,
     output reg fetch_fault

@@ -37,7 +37,7 @@ module basys3_top(
     end
 
     assign dp = 1'b1;
-    soc #(.IMAGE("firmware.mem"), .UART_DIV(217)) system_soc (
+    soc #(.IMAGE("firmware_c.mem"), .UART_DIV(217)) system_soc (
         .clk(clk25), .reset(reset), .rx(rx), .tx(tx),
         .leds(leds), .seg(seg), .an(an), .led(), .halted()
     );

@@ -1,4 +1,4 @@
-module soc #(parameter IMAGE="firmware.mem", UART_DIV=217)
+module soc #(parameter IMAGE="firmware_c.mem", UART_DIV=217)
     (input clk, reset, rx, output tx, output led, output halted,
      output reg [15:0] leds, output [6:0] seg, output [3:0] an);
     wire rd, wr, ready, valid;
