@@ -6,6 +6,8 @@
 *.hw/
 *.ip_user_files/
 *.gen/
+sw/
+tb/
 
 # Vivado generated files
 *.jou
@@ -14,13 +16,11 @@
 *.wdb
 *.vcd
 *.dcp
-*.bit
 *.ltx
 *.mcs
 *.prm
 *.pb
 *.rpt
-*.xpr
 # System files
 .DS_Store
 Thumbs.db

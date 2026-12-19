@@ -1,6 +1,6 @@
 `timescale 1ns / 1ps
 
-module instr_mem(
+module instr_mem #(parameter IMAGE="firmware_c.mem")(
     input wire [31:0] addr,
     output reg [31:0] instr,
     output reg fetch_fault
@@ -9,7 +9,7 @@ module instr_mem(
     reg [31:0] rom [0:4095];
 
     initial begin
-        $readmemh("program.hex", rom);
+        $readmemh(IMAGE, rom);
     end
 
     always @(*) begin
