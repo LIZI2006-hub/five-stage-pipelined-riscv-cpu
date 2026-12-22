@@ -6,7 +6,7 @@ set_property IOSTANDARD LVCMOS33 [get_ports *]
 
 set_property PACKAGE_PIN W5 [get_ports clk100]
 create_clock -name board_clk -period 10.000 [get_ports clk100]
-# The PLL derives the 25 MHz system clock. Vivado propagates its period.
+# The PLL derives the 50 MHz system clock. Vivado propagates its period.
 set_property PACKAGE_PIN U18 [get_ports btnC]
 set_property PACKAGE_PIN B18 [get_ports rx]
 set_property PACKAGE_PIN A18 [get_ports tx]

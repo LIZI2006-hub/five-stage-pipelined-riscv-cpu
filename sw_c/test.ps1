@@ -1,4 +1,4 @@
-param([ValidateSet(12,217)][int]$Div = 12)
+param([ValidateSet(12,434)][int]$Div = 12)
 $ErrorActionPreference = 'Stop'
 $rtl = Join-Path $PSScriptRoot '../riscv-cpu.srcs/sources_1/new'
 $src = (Get-ChildItem $rtl -Recurse -Filter *.v | Where-Object Name -ne 'basys3_top.v').FullName
@@ -7,7 +7,7 @@ Copy-Item -LiteralPath "$PSScriptRoot/firmware_c.mem" -Destination $work
 Copy-Item -LiteralPath "$PSScriptRoot/build/uart_pc.hex" -Destination $work
 Push-Location $work
 try {
-    $defines = if ($Div -eq 217) { @('-d','BOARD_BAUD') } else { @() }
+    $defines = if ($Div -eq 434) { @('-d','BOARD_BAUD') } else { @() }
     xvlog -i "$rtl/include" @defines $src "$PSScriptRoot/tb_c.v"
     if ($LASTEXITCODE) { throw 'xvlog failed' }
     xelab tb_c -s sim_c -timescale 1ns/1ps

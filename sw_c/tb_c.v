@@ -4,7 +4,7 @@ module tb_c;
     reg [31:0] uart_pc [0:0];
     initial $readmemh("uart_pc.hex",uart_pc);
 `ifdef BOARD_BAUD
-    localparam DIV=217;
+    localparam DIV=434;
 `else
     localparam DIV=12;
 `endif
@@ -15,8 +15,9 @@ module tb_c;
     wire [3:0] an;
     soc #(.IMAGE("firmware_c.mem"), .UART_DIV(DIV)) dut(.clk(clk),.reset(reset),.rx(rx),.tx(tx),.led(led),
         .halted(halted),.leds(leds),.seg(seg),.an(an));
-    always #20 clk=~clk;
-    localparam BIT_NS=40*DIV;
+    localparam CLK_NS=20; // 50 MHz
+    always #(CLK_NS/2) clk=~clk;
+    localparam BIT_NS=CLK_NS*DIV;
     integer logfd,cycles=0,bytes=0,last=0,k;
     reg [7:0] data;
     initial forever begin
@@ -39,7 +40,7 @@ module tb_c;
     reg enabled=0,stop_mem=0,verify=0;
     always @(posedge clk) if(!reset) begin
         cycles=cycles+1;
-        if(halted!==0 || cycles>25000000) $fatal(1,"halt/timeout %h",dut.cpu.fetch_pc);
+        if(halted!==0 || cycles>50000000) $fatal(1,"halt/timeout %h",dut.cpu.fetch_pc);
         if(dut.wr && dut.led_sel) $fatal(1,"legacy LED write");
         if((dut.wr || dut.rd) && dut.addr>=32'h40000020) $fatal(1,"perf leaked to IO");
         if(verify) begin

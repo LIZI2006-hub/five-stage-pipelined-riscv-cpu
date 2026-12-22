@@ -1,4 +1,4 @@
-module uart #(parameter DIV=217)(input clk, reset, rx, input send, pop,
+module uart #(parameter DIV=434)(input clk, reset, rx, input send, pop,
     input [7:0] din, output tx, ready, valid, output [7:0] dout);
     localparam CW=$clog2(DIV);
     reg [CW-1:0] tx_timer, rx_timer;

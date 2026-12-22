@@ -56,10 +56,10 @@
 
 ```powershell
 ./sw_c/test.ps1
-./sw_c/test.ps1 -Div 217
+./sw_c/test.ps1 -Div 434
 vivado -mode batch -nojournal -source sw_c/bitstream.tcl
 ```
 
-前两条分别使用加速分频 12 和板级分频 217。[测试平台](tb_c.v) 通过串口引脚收发数据，通过独立的流水线监视器核对硬件计数。[check.py](check.py) 只负责测试结果校验，编译固件无需 Python。串口记录位于 `build/uart_12/transcript.txt` 或 `build/uart_217/transcript.txt`。行首的 `>` 是测试平台标记的输入。
+SoC 时钟为 50 MHz（20 ns），板级 UART 波特率约为 115207 bit/s，终端设为 115200。前两条分别使用加速分频 12 和板级分频 434。[测试平台](tb_c.v) 通过串口引脚收发数据，通过独立的流水线监视器核对硬件计数。[check.py](check.py) 只负责测试结果校验，编译固件无需 Python。串口记录位于 `build/uart_12/transcript.txt` 或 `build/uart_434/transcript.txt`。行首的 `>` 是测试平台标记的输入。
 
 最后一条命令使用 [bitstream.tcl](bitstream.tcl) 打开原工程，重新综合与实现，检查时序，并将生成的位流同步至仓库根目录。修改 MEM 后需要重新生成位流并下载到板上才能生效。

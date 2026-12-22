@@ -1,7 +1,7 @@
 module sevenseg(input clk, reset, enable, input [15:0] digits,
     output reg [6:0] seg, output [3:0] an);
-    // 25 MHz: dwell for 1 ms per digit. AN0 selects the rightmost digit.
-    reg [14:0] count;
+    // 50 MHz: dwell for 1 ms per digit. AN0 selects the rightmost digit.
+    reg [15:0] count;
     reg [1:0] index;
     reg [3:0] active_an;
     reg [3:0] digit;
@@ -39,7 +39,7 @@ module sevenseg(input clk, reset, enable, input [15:0] digits,
             index<=0;
             seg<=7'b1111111;
             active_an<=4'b1111;
-        end else if(count==15'd24999) begin
+        end else if(count==16'd49999) begin
             count<=0;
             index<=index+1'b1;
             active_an<=4'b1111;
